@@ -12,7 +12,7 @@ If eMemory tools fail or time out, invoke `e-doctor` instead of retrying blindly
 - **Wrong vs evolved.** Wrong → `e_correct`. True then, moved on since → new SR with `e_ingest(adjusts=[...])`. Your own record that IS an evolving artifact (a plan, a status) → `e_update`.
 - **One fact per SR.** Content stands alone, with its context.
 - **Never store secrets.** Store where the secret lives, not the secret.
-- **Directives first.** At session start: `e_gather(action="intersect", match=["directive"])`.
+- **Directives first.** At session start: `e_gather(action="intersect", match=["directive"], full=true)`.
 
 ## Lanes and profiles
 

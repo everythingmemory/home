@@ -7,7 +7,7 @@ when_to_use: At session start, after context compaction, when the user asks for 
 ## Steps (4–6 calls; a survey, not research)
 
 1. Directives — they bind everything that follows:
-   `e_gather(action="intersect", match=["directive"])`
+   `e_gather(action="intersect", match=["directive"], full=true)`
 2. What's tracked:
    `e_property(action="list")` → labels with counts
 3. Recent activity:

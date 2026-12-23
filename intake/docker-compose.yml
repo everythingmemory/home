@@ -43,7 +43,7 @@ services:
   folder-intake:
     # Published to GHCR and pinned by scripts/pin-images.sh at a release;
     # building it here instead is intake/docker-compose.build.yml.
-    image: ghcr.io/everythingmemory/folder-intake:1.2.26@sha256:dca20131bf2f0dc41d40dcf4baa270a8c42995397af355c730edb767b21a1332
+    image: ghcr.io/everythingmemory/folder-intake:1.2.29@sha256:198950b0a8b59ae349057266b4df3c04c1a3840035f3db3b0b4dacb4866ae484
     restart: unless-stopped
     mem_limit: 512m
     logging:

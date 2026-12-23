@@ -41,27 +41,27 @@ Actions:
 - `list` — labels that exist (within your read scope).
 - `intersect` — `match=["label"]` (category) or `["label:value"]` (exact); returns matching values/SRs.
 - `find` — `term="..."` keyword search across labels and values.
-- `add` — attach properties to SR(s) you can WRITE: `sr_id` (string or list) + `properties=["label:value", ...]`. Add-only and idempotent. A closed lane rejects labels outside its vocabulary; reserved `e_*` labels are engine-only and rejected; adding to an SR you can read but not write is refused.
+- `add` — attach properties to SR(s) you can WRITE: `sr_id` (string or list) + `properties=["label:value", ...]`. Add-only and idempotent. A closed lane rejects labels outside its vocabulary; reserved `e_*` labels are engine-only and rejected.
 - `remove` — `sr_id` + `properties` (those values) and/or `labels` (whole labels).
 
 - `connect` — assert a NAMED RELATION between **exactly two** SRs:
   `sr_id=[a, b]` + `hint="employs"` → the engine stamps `e_connect:employs_3049e7c1b82d4f6a9e05c3d71a8b2f64`
   on both. The edge IS the shared value, so it is bidirectional and all-or-nothing:
   if either side is unwritable or missing, nothing is written.
-- `group` — assert a NAMED MEMBERSHIP among **two or more** SRs: `sr_id=[...]` +
-  `hint="poker night"` → `e_group:poker_night_a71f0d93c6e248b5f17a2c04e9d863b5` on each. A two-member group is
-  legal and is NOT an edge.
+- `group` — named membership: `sr_id=[...]`, one or more in any order, +
+  `hint="poker night"` → `e_group:poker_night_a71f0d93c6e248b5f17a2c04e9d863b5` on each;
+  `hint="e_group:<token>"` joins that group. One is a group others can join; two are
+  not an edge. Returns `created` (false: joined), counts `stamped`, `already_members`,
+  and ids `skipped_unwritable`, `not_found`.
 - `disconnect` — `sr_id=[a, b]`: removes their shared `e_connect` from both,
   all-or-nothing. Sharing several? Name one with `hint` (token or hint).
 - `ungroup` / `unadjust` — `hint="e_group:<token>"` / `"e_adjustment:<token>"`,
-  optional `sr_id=[...]` (none = every holder you can see): removes it; unwritable
-  ones are skipped and reported (`skipped_unwritable`, with their lanes in
-  `unwritable_lanes`).
+  removes it from `sr_id=[...]` (none = all you can see); lists `skipped_unwritable`.
 
 Never express a relationship by putting another entity's name on a record — that
 is ambiguous with the record's own identity. State identity with `name:`, assert
-structure with `connect`/`group`. You supply the meaning (`hint`); the engine
-supplies the uniqueness.
+structure with `connect`/`group`. You supply the meaning (`hint`), the engine
+the uniqueness.
 
 Always `list`/`intersect` before inventing a label — reuse what exists.
 
@@ -101,7 +101,7 @@ Key inputs:
 - `source_type`: `conversational` (default) | `documentary` — validated against the profile/lane's allowed types (an operator may extend the allowlist or allow any).
 - `properties`: `["label:value", ...]` — dimensions you'd filter or compare on (not content). Reserved `e_*` labels are rejected.
 - `is_conversational`: opt the SR into the conversational continuum — enables window-expansion / neighbor recall so adjacent turns are retrieved together. Set true for dialogue you want recalled in context (e.g., a user/assistant exchange whose surrounding turns matter).
-- `is_file_content`: marks the SR as a contiguous chunk of a larger file (boosts windowed recall across that file's parts). Leave false unless ingesting file parts via the file-upload skill/script.
+- `is_file_content`: marks the SR as a contiguous chunk of a larger file (boosts windowed recall across that file's parts). Leave false unless ingesting the parts of a file.
 - `assign_lane`: send the SR to a specific lane you're authorized to write; omit to use your profile's home lane. Name it by its name, by its qualified name `name@fragment` (shown where two lanes you can see share a name), or by its lane uuid; an ambiguous name is refused with the qualified names to choose from.
 - `adjusts`: `[sr_ids]` (+ optional `adjustment_label`) — link this new SR to prior SR(s) it refines, clarifies, or extends (knowledge accumulating — *not* error; use `e_correct` for **wrong**). Usually 1:1 (an adjustment edge between two SRs); name several to bind a tight group under one shared token. The token is stamped on the new SR and each writable target (others skipped + reported), shown on `e_read` and walkable by `e_gather traverse`.
 

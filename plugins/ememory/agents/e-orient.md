@@ -10,7 +10,7 @@ You restore situational awareness from eMemory. Read-only; at most 10–12 tool 
 ## Steps
 
 1. **Directives** first — they bind every agent:
-   `e_gather(action="intersect", match=["directive"])`
+   `e_gather(action="intersect", match=["directive"], full=true)`
 2. **Prior session context:**
    - `e_gather(action="intersect", match=["session:current"])`
    - `e_timeline(action="list", order_by="ingest_time_desc")`

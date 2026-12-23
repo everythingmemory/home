@@ -18,8 +18,6 @@ The engine does not need the skills to run. Without them an agent still has the 
 | `e-correct` | Make the wrong/evolved call — `correct` vs. `adjust` — instead of duplicating |
 | `e-properties` | Reuse the existing vocabulary instead of inventing a new label every time |
 | `e-doctor` | Diagnose connection, auth, and profile issues on its own |
-| `e-file-upload` | Store a file verbatim, so it can be retrieved later as the same file, possibly by another agent |
-| `e-file-download` | Reassemble a stored file from its parts and deliver it back |
 
 Toolkit alone: a database. Toolkit plus skills: an agent that knows how to remember, and a structure that builds itself. Start with the tools to see it work; add the skills to watch it cohere.
 

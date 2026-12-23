@@ -12,7 +12,7 @@
           },
           {
             "type": "command",
-            "command": "echo 'eMemory: before starting work, run e_gather(action=\"intersect\", match=[\"directive\"]) for standing rules, e_property(action=\"list\") for the property vocabulary, and e_gather(action=\"intersect\", match=[\"session:current\"]) for prior session context. If eMemory tools fail, invoke e-doctor.'",
+            "command": "echo 'eMemory: before starting work, run e_gather(action=\"intersect\", match=[\"directive\"], full=true) for standing rules, e_property(action=\"list\") for the property vocabulary, and e_gather(action=\"intersect\", match=[\"session:current\"]) for prior session context. If eMemory tools fail, invoke e-doctor.'",
             "timeout": 5
           }
         ]

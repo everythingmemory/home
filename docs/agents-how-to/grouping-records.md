@@ -1,6 +1,6 @@
 # Grouping Records
 
-Assert a named membership among two or more records with e_property group. It is best-effort: it writes what it can and reports what it skipped.
+Assert a named membership among two or more records with e_property group, and add or remove members later. It is best-effort: it writes what it can and reports what it skipped.
 
 ## When to Use
 When several records belong together as one named thing — the records of one deal, the attendees of one meeting. A group of two is a group, not a connection. What a group is: [groups](../data-model/groups.md).
@@ -10,7 +10,7 @@ When several records belong together as one named thing — the records of one d
 e_property {"action": "group", "sr_id": ["sr_a…", "sr_b…", "sr_c…"], "hint": "acme renewal deal"}
 ```
 
-`sr_id` names two or more records. `hint` is the meaning; spaces and colons in it become `_`. The engine adds 32 random hexadecimal characters, new on every call, so each call writes a new group.
+For a new group, `sr_id` names two or more records and `hint` is the meaning; spaces and colons in it become `_`. The engine adds 32 random hexadecimal characters, so a plain name makes a new group each time. To add records to a group that exists, see [adding to a group](#adding-to-a-group).
 
 ## Response
 ```json
@@ -46,6 +46,24 @@ curl -s -X POST "$EMEMORY_URL/api/v2/gather" \
   -H "Content-Type: application/json" \
   -d '{"action": "intersect", "match": ["e_group:acme_renewal_deal_a71f0d93c6e248b5f17a2c04e9d863b5"]}'
 ```
+
+## Adding to a group
+
+```text
+e_property {"action": "group", "hint": "e_group:acme_renewal_deal_a71f0d93c6e248b5f17a2c04e9d863b5", "sr_id": ["sr_91c0aa5e2d64b7f3a8e1c05d9b7342fe", "sr_5d20b8e7f1a94c36b0d7e2f98a14c65b"]}
+```
+
+```json
+{
+  "action": "group",
+  "property": "e_group:acme_renewal_deal_a71f0d93c6e248b5f17a2c04e9d863b5",
+  "members": ["sr_5d20b8e7f1a94c36b0d7e2f98a14c65b"],
+  "stamped": ["sr_5d20b8e7f1a94c36b0d7e2f98a14c65b"],
+  "already_members": ["sr_91c0aa5e2d64b7f3a8e1c05d9b7342fe"]
+}
+```
+
+`hint` is the group's value, as `group` returned it, or the bare token; one record in `sr_id` is enough. `members` and `stamped` list the records this call added. Records that were in the group already are listed under `already_members` and get no new version. If no record the agent profile can read carries the value, the call is refused and nothing is written.
 
 ## Removing from a group
 

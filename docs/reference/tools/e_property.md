@@ -14,27 +14,27 @@ Actions:
 - `list` — labels that exist (within your read scope).
 - `intersect` — `match=["label"]` (category) or `["label:value"]` (exact); returns matching values/SRs.
 - `find` — `term="..."` keyword search across labels and values.
-- `add` — attach properties to SR(s) you can WRITE: `sr_id` (string or list) + `properties=["label:value", ...]`. Add-only and idempotent. A closed lane rejects labels outside its vocabulary; reserved `e_*` labels are engine-only and rejected; adding to an SR you can read but not write is refused.
+- `add` — attach properties to SR(s) you can WRITE: `sr_id` (string or list) + `properties=["label:value", ...]`. Add-only and idempotent. A closed lane rejects labels outside its vocabulary; reserved `e_*` labels are engine-only and rejected.
 - `remove` — `sr_id` + `properties` (those values) and/or `labels` (whole labels).
 
 - `connect` — assert a NAMED RELATION between **exactly two** SRs:
   `sr_id=[a, b]` + `hint="employs"` → the engine stamps `e_connect:employs_3049e7c1b82d4f6a9e05c3d71a8b2f64`
   on both. The edge IS the shared value, so it is bidirectional and all-or-nothing:
   if either side is unwritable or missing, nothing is written.
-- `group` — assert a NAMED MEMBERSHIP among **two or more** SRs: `sr_id=[...]` +
-  `hint="poker night"` → `e_group:poker_night_a71f0d93c6e248b5f17a2c04e9d863b5` on each. A two-member group is
-  legal and is NOT an edge.
+- `group` — named membership: `sr_id=[...]`, one or more in any order, +
+  `hint="poker night"` → `e_group:poker_night_a71f0d93c6e248b5f17a2c04e9d863b5` on each;
+  `hint="e_group:<token>"` joins that group. One is a group others can join; two are
+  not an edge. Returns `created` (false: joined), counts `stamped`, `already_members`,
+  and ids `skipped_unwritable`, `not_found`.
 - `disconnect` — `sr_id=[a, b]`: removes their shared `e_connect` from both,
   all-or-nothing. Sharing several? Name one with `hint` (token or hint).
 - `ungroup` / `unadjust` — `hint="e_group:<token>"` / `"e_adjustment:<token>"`,
-  optional `sr_id=[...]` (none = every holder you can see): removes it; unwritable
-  ones are skipped and reported (`skipped_unwritable`, with their lanes in
-  `unwritable_lanes`).
+  removes it from `sr_id=[...]` (none = all you can see); lists `skipped_unwritable`.
 
 Never express a relationship by putting another entity's name on a record — that
 is ambiguous with the record's own identity. State identity with `name:`, assert
-structure with `connect`/`group`. You supply the meaning (`hint`); the engine
-supplies the uniqueness.
+structure with `connect`/`group`. You supply the meaning (`hint`), the engine
+the uniqueness.
 
 Always `list`/`intersect` before inventing a label — reuse what exists.
 
@@ -65,6 +65,8 @@ Over MCP a refusal arrives as an error result (`isError`) whose text is the mess
 | `agent_profile has no write lane` |
 | `add needs properties, a list of label:value strings, for example properties: ["status:done"]` |
 | `add needs sr_id, an sr_id from e_gather or e_timeline` |
+| `group needs sr_id, a list of one or more records. A group is held only as a property on its members, so with no records there is nothing to write.` |
+| `no group has the token …:…. Nothing was written. To make a new group, give a plain name as hint.` |
 | `no writable records among … — not found: …, outside write authority: …. Nothing was written.` |
 | `find needs term, a word to look for in labels and values, for example term: "billing"` |
 | `not found` |

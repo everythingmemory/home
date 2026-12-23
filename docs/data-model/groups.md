@@ -14,10 +14,11 @@ Where a [connection](connections.md) states how two records relate, a group stat
 
 | Action | Records | Writes | When a record cannot be written |
 |---|---|---|---|
-| `group` | two or more | `e_group:<hint>_<token>` on each | the others are written; the reply lists the rest under `skipped_unwritable` and `not_found` |
+| `group`, with a name as `hint` | two or more | `e_group:<hint>_<token>` on each: a new group | the others are written; the reply lists the rest under `skipped_unwritable` and `not_found` |
+| `group`, with a group's value as `hint` (`e_group:<token>` or the bare token) | one or more | that same value on each: the records join the group | the same; records already in the group are listed under `already_members` and not written again |
 | `ungroup` | the group's value as `hint` (`e_group:<token>` or the bare token); optionally the records in `sr_id` | removes the value from the named records, or from every holder the agent profile can read | the others are removed from; the reply lists the rest under `skipped_unwritable`, `not_member` and `not_found` |
 
-As with connections, the caller supplies the meaning in `hint` and the engine adds a unique 32-character token, so each `group` call makes a new group. The label `e_group` is reserved: `group` and `ungroup` are the one way to write and remove it. Members must be in lanes the agent profile can write.
+As with connections, the caller supplies the meaning in `hint` and the engine adds a unique 32-character token, so `group` with a plain name makes a new group, even when another group has that name. Given the group's own value, `group` adds the records to that group; the agent profile must be able to read at least one of its members, and a value no readable record carries is refused. The label `e_group` is reserved: `group` and `ungroup` are the one way to write and remove it. Members must be in lanes the agent profile can write.
 
 `group` and `ungroup` are best-effort: they do what they can and report the rest. Removal writes a new version of each record without the value, keeps the earlier versions, and records a `property_removed` event for each in the [audit log](../durability/the-audit-log.md).
 
