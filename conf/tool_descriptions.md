@@ -43,27 +43,47 @@ Actions:
 - `find` — `term="..."` keyword search across labels and values.
 - `add` — attach properties to SR(s) you can WRITE: `sr_id` (string or list) + `properties=["label:value", ...]`. Add-only and idempotent. A closed lane rejects labels outside its vocabulary; reserved `e_*` labels are engine-only and rejected.
 - `remove` — `sr_id` + `properties` (those values) and/or `labels` (whole labels).
+- `unadjust` — `hint="e_adjustment:<token>"`, removes that adjustment link from `sr_id=[...]` (none = all you can see). Returns the count `removed`, and ids left out: `skipped_unwritable` (their lanes in `unwritable_lanes`), `not_member`, `not_found`.
 
-- `connect` — assert a NAMED RELATION between **exactly two** SRs:
-  `sr_id=[a, b]` + `hint="employs"` → the engine stamps `e_connect:employs_3049e7c1b82d4f6a9e05c3d71a8b2f64`
-  on both. The edge IS the shared value, so it is bidirectional and all-or-nothing:
-  if either side is unwritable or missing, nothing is written.
-- `group` — named membership: `sr_id=[...]`, one or more in any order, +
-  `hint="poker night"` → `e_group:poker_night_a71f0d93c6e248b5f17a2c04e9d863b5` on each;
-  `hint="e_group:<token>"` joins that group. One is a group others can join; two are
-  not an edge. Returns `created` (false: joined), counts `stamped`, `already_members`,
-  and ids `skipped_unwritable`, `not_found`.
-- `disconnect` — `sr_id=[a, b]`: removes their shared `e_connect` from both,
-  all-or-nothing. Sharing several? Name one with `hint` (token or hint).
-- `ungroup` / `unadjust` — `hint="e_group:<token>"` / `"e_adjustment:<token>"`,
-  removes it from `sr_id=[...]` (none = all you can see); lists `skipped_unwritable`.
+An SR you can neither read nor write is answered as one that does not exist: not found.
 
-Never express a relationship by putting another entity's name on a record — that
-is ambiguous with the record's own identity. State identity with `name:`, assert
-structure with `connect`/`group`. You supply the meaning (`hint`), the engine
-the uniqueness.
+Another entity's name on a record is ambiguous with the record's own identity:
+`name:` states identity, and `e_relate` makes a relationship.
 
 Always `list`/`intersect` before inventing a label — reuse what exists.
+
+## e_relate
+
+Connect and group SRs. Those in one share an engine-written stamp,
+`e_connect:<token>` or `e_group:<token>`, which `e_read` shows and `e_gather traverse` walks.
+
+Declared: a source type names connections (one holder per owner) and groups
+(many); `e_system get_profile` shows them; an old name (`was`) works. The owner
+carries `e_owner:<token>`. Writing needs the owner's lane and the SR's. With `owner`, `name`:
+- `add` — `sr_id` (a list for a group). A connection replaces its holder: `replaced`
+  (`replaced_unreadable`: a count). Returns `created`, counts `added`, `already_members`,
+  and ids left out: `wrong_type`, `wrong_lane` (`hint` says what fits), `is_owner`,
+  `skipped_unwritable`, `not_found`, `not_reached`. Thousands take minutes; what is written
+  stays, and sending it again is safe. E.g.
+  `e_relate(action="add", owner="sr_1", name="players", sr_id=["sr_2", "sr_3"])`.
+- `remove` — `sr_id` (optional for a connection). Returns as `ungroup`.
+- `list` — the holders you can read, not the owner; pass `next` as `after` for more.
+
+Undeclared: your own name, in `hint`. These refuse a declared one's token and
+full name (type and name, "session venue"), not its bare name.
+- `connect` — `sr_id=[a, b]` + `hint="employs"` → `e_connect:<token>` on both or
+  neither. No direction. Returns `members`.
+- `group` — `sr_id=[...]`, one or more, +
+  `hint="poker night"` → `e_group:poker_night_a71f0d93c6e248b5f17a2c04e9d863b5` on each;
+  `hint="e_group:<token>"` joins that group. Returns `created` (false: joined), counts
+  `stamped`, `already_members`, and ids `skipped_unwritable`, `not_found`.
+- `disconnect` — `sr_id=[a, b]`: removes the `e_connect` they share; of several, the one in
+  `hint` (token or hint). Returns the count `removed`.
+- `ungroup` — `hint="e_group:<token>"`: removes it from `sr_id=[...]` (none = all you
+  can see). Returns the count `removed`, and ids `skipped_unwritable`, `not_member`,
+  `not_found`.
+
+`not_found` is also an SR you can neither read nor write.
 
 ## e_gather
 
@@ -114,12 +134,12 @@ Store the next state of an SR you already wrote — the SAME authored artifact, 
 Use it when the record IS the artifact and the artifact moved on: a plan, a spec, a roster, a running summary, a status. Not for a fact that got a companion (`e_ingest adjusts=`), and not for a record that was wrong (`e_correct`).
 
 Key inputs:
-- `sr_id`: the record to evolve. Requires write authority over its lane.
+- `sr_id`: the record to evolve. Requires write authority over its lane; one you can neither read nor write is not found.
 - `content`: the FULL new content — an update states the next state, never a diff. Omit to change only properties.
 - `properties`: `["label:value", ...]` — MERGED BY LABEL. Every label you mention has all of its values replaced by the ones you pass (`["children:Ana","children:Bo"]` becomes the whole `children` set); labels you do not mention stay exactly as they were. Same lane vocabulary as `e_ingest`.
 - `note`: why this version exists. Kept in the record's history, shown by `e_audit`.
 
-To remove a property, use `e_property` `remove`; passing `properties: []` removes nothing. Properties an extractor produced are re-derived automatically. Engine-minted structure — connections, groups, adjustment tokens — is never touched, and its `e_*` labels are refused here (remove them with `e_property` `disconnect` / `ungroup` / `unadjust`).
+To remove a property, use `e_property` `remove`; passing `properties: []` removes nothing. Properties an extractor produced are re-derived automatically. Engine-minted structure — connections, groups, adjustment tokens — is never touched, and its `e_*` labels are refused here (remove them with `e_relate` `remove` / `disconnect` / `ungroup`, or `e_property` `unadjust`).
 
 Returns `{sr_id, version, event_id, updated_at}`. An update that changes nothing writes nothing and returns `{sr_id, version, event_id: null, unchanged: true}`. Reads (`e_read`, `e_gather`, `e_timeline`) then see the new content and only the new content — superseded versions stay in the record's history, readable via `e_audit(action="inspect")` on the `sr_updated` event.
 
@@ -127,7 +147,7 @@ Returns `{sr_id, version, event_id, updated_at}`. An update that changes nothing
 
 Record and manage corrections. A correction states the truth about an SR that is WRONG, pinned to exactly one `sr_id` (one correction, one record). For an SR that is right but has since evolved, use `e_ingest adjusts=` instead.
 
-Actions: `create` (`content` + `sr_id`, both required), `retract` (`correction_id`), `inspect` (view one), `list` (browse). A correction names one record and does not change: to change one, retract it and create another. Requires write authority over the target SR's lane. A correction supersedes the original and surfaces on `e_read` and as `has_correction` in `e_gather`/`e_timeline`.
+Actions: `create` (`content` + `sr_id`, both required), `retract` (`correction_id`), `inspect` (view one), `list` (browse). A correction names one record and does not change: to change one, retract it and create another. Requires write authority over the target SR's lane; an SR, or a correction, that you can neither read nor write is not found. A correction supersedes the original and surfaces on `e_read` and as `has_correction` in `e_gather`/`e_timeline`.
 
 ## e_system
 
@@ -135,8 +155,8 @@ System operations.
 
 Actions:
 - `inspect` — `agent_profile="..."`: returns that profile's `home_lane`, resolved effective read/write lanes, and per-lane SR counts. Unknown profile → `not_found`.
-- `get_profile` — `agent_profile="..."`: your WRITE schema. Every lane is `{lane, lane_uuid}`; types by name, never id. Returns `write_lanes` — each with the `source_types` it offers and, per type, its `allowed_labels` (closed lane: its types; open lane: builtins `conversational`/`documentary`, free labels) — plus `home_lane`/`home_lane_uuid`, `read_lanes` (unconstrained), `can_reassign`, `profile`. Pick a `source_type` from the list; keep labels within its `allowed_labels`.
-- `delete` — `sr_ids=[...]`. A record delete is the last version in that record's history: the record leaves retrieval — its properties and vectors go with it; its corrections stay recorded and show again if it is undeleted — and its history stays, the deleted state included (`e_audit` `trace` still works). A delete is local: peers keep the record. To remove a property, use `e_property` `remove`. Returns `deleted` (the SRs a version was written for) and `event_ids` ({sr_id: the version's event id}). Requires an explicit `agent_profile` and write authority over each SR's lane; SRs outside it are returned as `unauthorized`, ones that do not exist as `not_found`.
+- `get_profile` — `agent_profile="..."`: what the profile may write and read. Returns `write_lanes`, `read_lanes`, `home_lane`/`home_lane_uuid`, `can_reassign`, `profile`. Each lane is `{lane, lane_uuid, description, source_types}`; a lane in both lists shows the last two under `write_lanes` only. Each source type is `{type, description, content_format, required_keys, allowed_labels, connections, groups}`: `content_format: "json"` — the content must be JSON; `required_keys` — top-level keys it must have; `allowed_labels` is `"any"`, or its labels, each `{label, description, values}`; a label with `values` takes only those; `connections` (one record), `groups` (many), each `{name, type, lane, description, was}`, `type`/`lane` the other end's, `was` its old name(s). A key that does not apply is left out. `file: true` marks the type Folder Intake writes.
+- `delete` — `sr_ids=[...]`. A delete is the last version in the record's history: the record leaves retrieval with its properties and vectors; its corrections show again if undeleted; its history stays (`e_audit` `trace`). A delete is local: peers keep the record. Returns `deleted` (the SRs a version was written for) and `event_ids` ({sr_id: the version's event id}). Requires `agent_profile` and write authority over each SR's lane; SRs you can only read are `unauthorized`; ones that do not exist, or that you can neither read nor write, are `not_found`.
 - `undelete` — `sr_ids=[...]`: each record returns at its latest version (a peer's edit too), the one `e_read` shows; the next write numbers past its history. Returns `undeleted`, `event_ids`, and live ones as `not_deleted`. Authority as `delete`.
 
 A delete and an undelete need the owner's `deletions_enabled` switch (`conf/settings.yaml`); off, they are refused naming it.
@@ -161,5 +181,15 @@ Policy management — the engine's governance verb. `list` and `download` are op
 (read-only): download returns the uuid-CARRYING yaml — edit that and upload to
 EDIT in place (genesis-then-edit; a uuid-free upload authors a NEW policy).
 `upload` (with optional dry_run), `enable`, and `disable` change policy.
+A source type given a new name (same `st_uuid`) takes it into the policy's connections
+and groups that name it; `declarations_renamed` lists them. Those of other policies keep
+the old name, and a warning lists them.
+A connection or group given a new name says its old one in `was`
+(`tracks: {type: song, was: songs}`) and keeps its records; without `was` it is a new,
+empty one beside the old. Only the new name is shown, and the old one still works in a
+call. A second `was` adds a name; several show as a list. An old name still declared in
+an upload is left out, with a warning; one never declared here gets a warning too.
+`was: null` takes them all back:
+records stamped under an old name answer to it again, and not to the new one.
 Refusals are self-documenting. Every change lands on the policy ledger with full
 history.

@@ -19,17 +19,13 @@ One correction names exactly one record, and does not change once written. To ch
 |---|---|---|
 | `create` | `sr_id`, `content`, optional `comment`, `authority` | Attaches a correction to the record. Requires write access to the record's lane |
 | `retract` | `correction_id` | Retracts the correction. Requires write access to its lane |
-| `inspect` | `correction_id` | Returns one correction |
-| `list` | — | Lists corrections |
+| `inspect` | `correction_id` | Returns one correction, when the agent profile can read its lane |
+| `list` | — | Lists the corrections in the lanes the agent profile can read |
 
 ## Response
 From then on `e_read` returns the record with its corrections beside it, and `e_gather` and `e_timeline` flag the record `has_correction`. A retracted correction is still returned by `e_read`, without its text.
 
 A correction carries `human_correction` [authority](../data-model/authority.md) unless the call says otherwise. The engine does not check that a person made it, and search does not rank by authority.
-
-:::note
-`e_correct` `list` and `inspect` return corrections, with their text and the record each names, whatever lanes the agent profile can read.
-:::
 
 ## Example
 The agent recorded a date; a person reads the contract and finds it was wrong.

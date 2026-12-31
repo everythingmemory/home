@@ -22,6 +22,6 @@ Set `EMEMORY_KEY` in the environment of the host OpenClaw runs on. Leave out `he
 openclaw mcp probe
 ```
 
-The probe opens a live connection and lists the server's capabilities; eMemory's ten tools should appear.
+The probe opens a live connection and lists the server's capabilities; eMemory's eleven tools should appear.
 
 Sources: OpenClaw, [`openclaw mcp`](https://docs.openclaw.ai/cli/mcp.md) and [Transports and OAuth](https://docs.openclaw.ai/cli/mcp/transports).

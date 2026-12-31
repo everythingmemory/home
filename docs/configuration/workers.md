@@ -25,9 +25,10 @@ The schedule is in `conf/cron.yaml`, read by `ememory-worker` at start when `CRO
 - A job is not queued again while a run of it is queued or running; an unknown job name is skipped with a warning.
 - Delete an entry to stop that job; delete the file or set `CRON_ENABLED=false` to stop all.
 
-Batch sizes and the page ceiling are in `conf/limits.yaml`:
+Batch sizes and page sizes are in `conf/limits.yaml`:
 
-- `page_size_ceiling` (`10000`): the largest `page_size` a paging tool (`e_property`, `e_gather`, `e_timeline`, `e_correct`, `e_audit`) accepts; a larger one is refused, not cut down.
+- `page_size_ceiling` (`10000`): the largest `page_size` a paging tool (`e_property`, `e_relate`, `e_gather`, `e_timeline`, `e_correct`, `e_audit`) accepts; a larger one is refused, not cut down.
+- `relate_page_size` (`50`): the records on a page of `e_relate` `list` when the call names no `page_size`.
 - `tag_derive_batch` (`20`): records per tagging job; one job must finish within the maintenance worker's 300-second job timeout.
 - `embed_batch` (`50`): records per embedding job, one embedding call each; same 300-second timeout.
 - `embed_repair_limit` (`500`): the most window vectors one embedding sweep pass queues for repair.

@@ -14,7 +14,7 @@ Records cross between engines a policy at a time, and only by two choices:
 |---|---|
 | **shares** a policy with a peer: offers the lanes it declares | **accepts** that policy from the peer: takes them |
 
-A record crosses only when its lane's policy is shared by its owner (that policy, or `all`) and accepted by the peer; the bootstrap and built-in policies every engine seeds for itself never cross. Either side can stop at any time: the owner by no longer sharing, the peer by no longer accepting.
+A record crosses only when its lane's policy is shared by its owner (that policy, or `all`) and accepted by the peer; the bootstrap and built-in policies every engine seeds for itself never cross. The engine that takes records checks this itself: it stores only what belongs to a policy it accepted from that peer, whatever the peer sends. Either side can stop at any time: the owner by no longer sharing, the peer by no longer accepting.
 
 ## Trust between engines
 
@@ -25,6 +25,7 @@ A record crosses only when its lane's policy is shared by its owner (that policy
 
 ## What crosses, and what never does
 
+- **A policy crosses with its author's changes, and only those.** The engine that wrote a policy is the one that changes it. The engines that take it receive each change, and can enable or disable it for themselves; see [policies](policies.md).
 - **Records cross whole:** every version, with corrections, adjustments and the audit events about them — in their lane, keeping the engine that wrote them.
 - **Deletions never cross.** A deletion is a decision about one engine's own copy: it stays on the engine where it was made, and a peer's records are never removed by another engine's deletion.
 - **Tags never cross:** each engine derives its own from the content.

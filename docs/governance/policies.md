@@ -8,7 +8,7 @@ Challenges addressed: [Auditable Decision-Making](../use-cases/auditing-agentic-
 
 Everything Memory keeps its rules as data. A **policy** declares:
 
-- lanes, and the [source types](source-types.md) each lane accepts, with their labels;
+- lanes, and the [source types](source-types.md) each lane accepts, with their labels and the [connections and groups](source-types.md#connections-and-groups) their records have;
 - [agent profiles](agent-profiles.md), with their home lane and grants.
 
 ```yaml
@@ -31,10 +31,18 @@ profiles:
 
 The engine's default agent profile is not part of a policy: it is an operator setting.
 
-A policy is uploaded with `e_policy` or the REST API, by any caller the engine accepts. `e_policy` lists and downloads policies for any caller.
+A policy is uploaded with `e_policy` or the REST API, by any caller the engine accepts; a scoped client key needs the `policies` operation. `e_policy` lists and downloads policies for any caller.
 
 ## Implications
 **A policy is a ledger.** Each upload is appended as an event, and the rules in force are computed from the events. Downloading a policy and uploading the edited document changes it in place. A lane, source type, label or agent profile is retired with `enabled: false`. An operator can purge a whole policy, which deletes its events.
+
+**The engine that wrote a policy is the one that changes it.** An engine that takes a policy from a [peer](peering.md) receives each change its author makes. An upload of it there is refused; it can be enabled or disabled there, for that engine alone. To change it, make [your own copy](#copying-a-policy-to-another-engine).
+
+**An id belongs to one policy.** Each lane, source type and agent profile has an id: `lane_uuid`, `st_uuid`, `profile_uuid`. The engine makes them, and a downloaded policy shows them. An upload that brings in an id another policy here holds is refused, and the refusal names that policy: `Remove the id and the engine makes a new one.` Two policies that carry one id do not run at once: enabling the second is refused.
+
+**Names, ids and descriptions are text.** One that YAML reads as something else, such as `2026` or `yes`, is refused, and the refusal names the field; put it in quotes.
+
+**One change at a time.** An upload sent while another policy change is being written is refused with `another policy change is in progress on this engine; nothing was changed. Send this one again.`
 
 **Several policies can be enabled at once.** The engine applies them together. Two policies may declare same-named lanes; they are two lanes. A bare name that matches both in the caller's view is refused as ambiguous — name the lane by its [qualified label](lanes.md#lane-labels) or its UUID.
 
@@ -141,10 +149,14 @@ Download it on one engine and upload it on the other:
 
 The file records the engine that wrote it. A plain upload of another engine's policy is refused, so two engines never each believe they own the same policy. Choose one:
 
-- **`--fork`** — a new, independent copy with a fresh id, owned by this engine.
-- **`--adopt`** — this engine takes the policy over, keeping its id; for moving a policy to a new engine.
+- **`--fork`** — a new, independent copy. The policy, its lanes, source types and agent profiles all get new ids, and this engine is its author. This is the copy to make when the two engines are peers, or may become peers.
+- **`--adopt`** — the policy keeps its ids, and this engine becomes its author; for moving a policy to a new engine when the original is gone. It works only on an engine that does not hold the policy.
 
 Either way, the policy lists as `local` on the engine it was uploaded to.
+
+A copy that carries the original's ids does not cross to an engine that holds the original: an adopted policy, or a file whose `policy_uuid` was removed and whose other ids were left in. That engine takes changes to a policy from the author it knows, and refuses a second policy with the same ids. A fork crosses like any other policy.
+
+On an engine where the original runs, give the agent profiles of the copy other names in the file first. An upload that adds an agent profile under a name a running policy uses is refused.
 
 ## Reference
 

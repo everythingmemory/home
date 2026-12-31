@@ -27,7 +27,9 @@ A new engine has two agent profiles: `open` reads and writes every lane; `restri
 
 ## Naming the agent profile
 
-The agent profile is given to the agent by the deployment — in its system prompt or a skill — and the agent passes it as `agent_profile` on each call. `e_system` `get_profile` returns the agent profile's writable lanes, their source types and the labels each allows.
+The agent profile is given to the agent by the deployment — in its system prompt or a skill — and the agent passes it as `agent_profile` on each call. `e_system` `get_profile` returns the lanes the agent profile can write and read, their source types, the labels each allows and the [connections and groups](source-types.md#connections-and-groups) each declares.
+
+A record the agent profile can neither read nor write is answered as one that does not exist: `not found`, or listed under `not_found`. A record it can read and not write is refused as not writable, and the refusal may name its lane.
 
 :::warning
 The caller chooses its agent profile. The engine does not tie an agent profile to a credential, so any caller that can reach the engine can name any enabled agent profile. Lanes and agent profiles keep cooperating agents in their own work areas; they are not an access control against a caller that names a different agent profile. With authentication on, the audit log records which credential made each call.
@@ -35,10 +37,8 @@ The caller chooses its agent profile. The engine does not tie an agent profile t
 
 Some results are not limited by lane:
 
-- `e_correct` with `list` or `inspect` returns corrections for records in any lane.
-- The per-term counts `e_gather` reports for `intersect`, the edge properties of a `traverse` starting record with their counts, and search page totals cover all lanes.
+- `e_timeline` `intersect` counts matching records in all lanes when it decides which terms to drop, and its `hint` gives that count. See [using the timeline](../agents-how-to/using-the-timeline.md#narrowing-a-large-match).
 - `e_policy` with `list` or `download` returns every policy to any caller.
-- Some refusals name the lane of a record the agent profile cannot read.
 - The REST route that lists source records returns all lanes.
 
 ## Reference

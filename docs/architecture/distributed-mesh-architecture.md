@@ -17,7 +17,9 @@ Two engines that hold the same record must agree on it: the same `sr_id`, the sa
 
 ## What crosses: share and accept
 
-**What crosses is your choice, per peer.** A policy organizes memory — its lanes, source types, vocabulary and agent profiles — and says nothing about who receives it. Peering two engines exchanges nothing on its own. Each side decides: this engine **shares** a policy (or `all`, later ones included) with a peer, and the peer **accepts** it by id from the offer list it is shown. Only a policy that is both shared and accepted crosses — the policy first, then its lanes, whole, with every version of their records (edge properties included), vectors, corrections and audit events, each by its own lane. Deletions and undeletes never cross. A new accept brings the backlog; a revoke on either side stops further flow; what was sent stays sent.
+**What crosses is your choice, per peer.** A policy organizes memory — its lanes, source types, vocabulary and agent profiles — and says nothing about who receives it. Peering two engines exchanges nothing on its own. Each side decides: this engine **shares** a policy (or `all`, later ones included) with a peer, and the peer **accepts** it by id from the offer list it is shown. Only a policy that is both shared and accepted crosses — the policy first, then its lanes, whole, with every version of their records (edge properties included), vectors, corrections and audit events, each by its own lane. Deletions and undeletes never cross. The receiving engine checks each item against its own accepts, and stores only what belongs to a policy it accepts from that peer. A new accept brings the backlog; a revoke on either side stops further flow; what was sent stays sent.
+
+**A policy is changed by the engine that wrote it.** A receiver stores a policy's changes only when they come from its author, and none for a policy of its own. A policy that carries the id of a lane, source type or agent profile another policy on the receiver holds is refused there.
 
 **Relays.** A record relayed through an engine reaches that engine's own peers, under its own shares, and keeps its origin. Sites need not all peer with each other.
 
@@ -42,6 +44,8 @@ A **peer key** (`peer_` and 40 hexadecimal characters) opens only the two exchan
 The exchange is full duplex and pull only. Whichever side calls — the side whose peer row has a `peer_url` — runs one exchange that carries both directions, calling `POST /api/v1/sync/pull` on its peer, then `POST /api/v1/sync/push` with the page the peer asked for, and looping until neither side has more, or until a cap on rounds; the next exchange resumes from the bookmarks. A row with no `peer_url` is never dialled; that peer calls in. With `CRON_ENABLED=true`, the shipped schedule runs the exchange every five minutes. Every exchange states its protocol version, and a side that does not know the version refuses it by name.
 
 Each engine keeps its own read bookmark per stream per peer. Items move in pages. A stream that fails leaves its bookmark where it was; the other streams continue and the next exchange retries it.
+
+An item the receiver refuses does not stop the exchange. It is counted, the bookmark moves past it, and the engine's log says why. When what stood in the way is gone — the policy is accepted, or an id it claimed is free — the receiver reads that peer's streams again from the start; what it holds already is skipped.
 
 ## The streams
 

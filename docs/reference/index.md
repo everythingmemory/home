@@ -5,6 +5,7 @@ The tools, the REST API, configuration, the policy document and the glossary, st
 - MCP tools
   - [e_read](tools/e_read.md)
   - [e_property](tools/e_property.md)
+  - [e_relate](tools/e_relate.md)
   - [e_gather](tools/e_gather.md)
   - [e_timeline](tools/e_timeline.md)
   - [e_ingest](tools/e_ingest.md)

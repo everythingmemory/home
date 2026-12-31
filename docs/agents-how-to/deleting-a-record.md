@@ -22,9 +22,9 @@ e_property {"action": "remove", "sr_id": ["sr_..."], "properties": ["label:value
 |---|---|
 | `delete` | Writes the deleted state as the last version in each record's history. The record leaves retrieval; its edge properties and vectors go with it |
 | `undelete` | Each record returns at its latest version — including an edit a peer made while it was deleted here |
-| `e_property` `remove` | Writes a new version of each record without the matching values. Reserved `e_*` labels are refused; use `disconnect`, `ungroup` or `unadjust` |
+| `e_property` `remove` | Writes a new version of each record without the matching values. Reserved `e_*` labels are refused; use [`e_relate`](connecting-records.md) `remove`, `disconnect` or `ungroup`, or `e_property` `unadjust` |
 
-A delete or undelete must name an `agent_profile` whose write lanes cover each record; `remove` runs as the named or default profile. Records outside it come back under `unauthorized`, unknown ids under `not_found`, and neither is touched.
+A delete or undelete must name an `agent_profile` whose write lanes cover each record; `remove` runs as the named or default profile. Records it can read and not write come back under `unauthorized`; ids that do not exist, or that it can neither read nor write, under `not_found`. Neither is touched.
 
 ## Response
 

@@ -23,7 +23,7 @@ Notice the records in the figure are different source types — a contact, a mee
 | Kind | What it says | Written by | Governed by |
 |---|---|---|---|
 | **Agent-specified** — any `label:value`, such as `org:Acme` | the records that share it have something in common: an **imputed** edge | the agent, with `e_ingest`, `e_update` and `e_property` `add` / `remove` | the [policy](../governance/policies.md): which labels a [lane](../governance/lanes.md) allows, through its [source types](../governance/source-types.md), and which lanes the [agent profile](../governance/agent-profiles.md) may write |
-| **Built-in** — the reserved labels `e_connect`, `e_group`, `e_adjustment` | someone declared a relation, a membership or an evolution: an **asserted** edge | the engine, which mints each value: [connections](connections.md) (`connect` / `disconnect`), [groups](groups.md) (`group` / `ungroup`), [adjustments](adjustments.md) (`adjusts` / `unadjust`) | the engine: these labels cannot be written or removed any other way |
+| **Built-in** — the reserved labels `e_connect`, `e_group`, `e_owner`, `e_adjustment` | someone declared a relation, a membership or an evolution: an **asserted** edge | the engine, which mints each value: [connections](connections.md) and [groups](groups.md) with `e_relate` (`add` / `remove` for those a policy declares, `connect` / `disconnect` and `group` / `ungroup` for the others), [adjustments](adjustments.md) with `e_ingest` `adjusts` and `e_property` `unadjust` | the engine: these labels cannot be written or removed any other way |
 
 An imputed edge is an inference: it says records have something in common, not what passed between them. A built-in edge is an assertion. The agent instructions the engine ships keep the two apart: `person:John` written on Sarah's record reads exactly like a record about John, so a relation between them belongs in a connection.
 
@@ -35,8 +35,8 @@ Several idioms are built on that one mechanism.
 |---|---|---|---|
 | Agentic annotation | The caller's edge properties, on `e_ingest`, `e_update` or `e_property` `add` | Every record that carries the value | This page |
 | Adjustment (linked list) | `e_ingest` with `adjusts`: the engine mints `e_adjustment:<label>_<32 hex>` and writes it on the new record and on each record it adjusts. Adjusting the newer record again adds the next link | The new record and the records it adjusts; a chain of links over time | [Updates and adjustments](../agents-how-to/evolving-a-fact.md) |
-| Connection (1-to-1) | `e_property` `connect`: `e_connect:<hint>_<32 hex>` | Exactly two | [Connections](connections.md) |
-| Group (membership) | `e_property` `group`: `e_group:<hint>_<32 hex>` | Two or more | [Groups](groups.md) |
+| Connection (1-to-1) | `e_relate` `add`, or `connect`: `e_connect:<words>_<32 hex>` | Exactly two | [Connections](connections.md) |
+| Group (membership) | `e_relate` `add`, or `group`: `e_group:<words>_<32 hex>` | One or more | [Groups](groups.md) |
 | File hierarchy | Folder Intake writes `folder_id` on the folder's record and each file's record, and `file_id` on a file's record and each of its parts | A folder's records; a file's record and its parts | [Documents and files](../use-cases/beyond-the-context-window.md#documents-and-files) |
 
 `e_adjustment` values do not appear in `e_property` listings or in `intersect` and `union`; `e_read` shows them under `adjustments`, and `traverse` walks them. A [correction](../agents-how-to/correcting-a-record.md) is not an edge property: it is a separate object attached to its record.
@@ -56,7 +56,7 @@ Each edge property is a set of records. A query can **intersect** sets (records 
 | Source | How | Shown by `e_read` and `e_property` | Crosses to peers, kept in the archive |
 |---|---|---|---|
 | The caller | `e_ingest` `properties`, `e_update`, `e_property` `add` | Yes | Yes |
-| The engine | Reserved labels: `e_connect` and `e_group` from `connect` and `group`; `e_adjustment` from `e_ingest` `adjusts` | `e_connect` and `e_group` yes; `e_adjustment` under `adjustments` | Yes |
+| The engine | Reserved labels: `e_connect` and `e_group` from `e_relate`, with `e_owner` on the owner of one a policy declares; `e_adjustment` from `e_ingest` `adjusts` | `e_connect`, `e_group` and `e_owner` yes; `e_adjustment` under `adjustments` | Yes |
 
 An edge property is written as one string. The engine splits it at the first colon. Spaces in the label become underscores. The value is trimmed and otherwise kept as written. A string with no colon is given the label `general`. Labels that begin with `e_` are reserved: `e_ingest` and `e_update` refuse a call that passes one, and `e_property` `add` skips it and reports it under `rejected`.
 
@@ -76,7 +76,7 @@ A record's edge properties are part of its whole state. Every change to them wri
 
 An update that changes nothing writes nothing. Earlier versions are read with `e_audit` `inspect` on the update's event.
 
-**Reserved labels.** The `e_*` labels are written only by the engine: `connect`, `group` and `e_ingest` `adjusts` write them, and `disconnect`, `ungroup` and `unadjust` remove them. `e_ingest`, `e_update`, `e_property` `add` and `e_property` `remove` refuse them. See [connections](connections.md#writing-and-removing-a-connection) and [groups](groups.md#writing-and-removing-a-group).
+**Reserved labels.** The `e_*` labels are written only by the engine: `e_relate` and `e_ingest` `adjusts` write them, and `e_relate` and `e_property` `unadjust` remove them. `e_ingest`, `e_update`, `e_property` `add` and `e_property` `remove` refuse them. See [connections](connections.md) and [groups](groups.md).
 
 
 ## Example
@@ -106,4 +106,4 @@ e_gather {"action": "intersect", "match": ["org:Acme", "topic:renewal"]}
 
 ## Reference
 
-The tools, their arguments and their refusals: [`e_ingest`](../reference/tools/e_ingest.md), [`e_property`](../reference/tools/e_property.md) and [`e_gather`](../reference/tools/e_gather.md).
+The tools, their arguments and their refusals: [`e_ingest`](../reference/tools/e_ingest.md), [`e_property`](../reference/tools/e_property.md), [`e_relate`](../reference/tools/e_relate.md) and [`e_gather`](../reference/tools/e_gather.md).

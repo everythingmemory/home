@@ -79,6 +79,7 @@ Revoking stops further flow. What was already exchanged stays on the receiving e
 
 - `peering needs auth`: set `AUTH_ENABLED=true` on that engine.
 - `peer offers` shows nothing: no exchange has run yet; run `peer sync`.
+- A policy or its records do not arrive: look for a count above 0 in the reply of `peer sync`, such as `policies_refused` or `sr_entries_refused`. The counts under `exchange` are what this engine refused, and those under `exchange.sent` what the peer refused. The log of the engine that refused says why.
 - A peer key used on any route but the two exchange routes is refused; manage peers with a client key.
 
 ## Command reference

@@ -29,12 +29,12 @@ If eMemory tools fail or time out, invoke `e-doctor` instead of retrying blindly
 - Same entity, same value everywhere (`person:Sarah Chen`, never `person:S. Chen`).
 - `source_system:<origin>` on anything from an external source.
 - Put values that may need correcting in content, not properties. Remove a wrong property with `e_property(action="remove")`.
-- Relationships between records: `e_property(action="connect")` (two SRs) or `action="group"` (two or more) — never another record's name or id as a property value.
+- Relationships between records: `e_relate`. `e_system(action="get_profile", agent_profile="...")` shows the connections and groups a source type declares: fill those with `action="add"`. Otherwise `action="connect"` (two SRs) or `action="group"` (one or more). Never another record's name or id as a property value.
 - Only `e_read` returns properties; list results omit them.
 
 ## Tools
 
-`e_ingest` store · `e_update` evolve your own record · `e_gather` find / intersect / union / traverse / count / group · `e_timeline` by time, and `changes` between two moments · `e_read` full detail (`as_of` for a past state) · `e_property` labels and relations · `e_correct` corrections · `e_audit` provenance (`trace`, `history`) · `e_system` profile inspection, delete / undelete · `e_policy` lane and profile policy (operator use).
+`e_ingest` store · `e_update` evolve your own record · `e_gather` find / intersect / union / traverse / count / group · `e_timeline` by time, and `changes` between two moments · `e_read` full detail (`as_of` for a past state) · `e_property` labels and values · `e_relate` connections and groups · `e_correct` corrections · `e_audit` provenance (`trace`, `history`) · `e_system` profile inspection, delete / undelete · `e_policy` lane and profile policy (operator use).
 
 ## Skills
 

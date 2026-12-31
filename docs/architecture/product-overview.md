@@ -1,8 +1,8 @@
 # Product Overview
 
-Everything Memory is the system of record for AI agents. Agents write records and read them back through ten tools over MCP. The engine keeps each record as it was written, where it came from, and what later happened to it — and never forgets.
+Everything Memory is the system of record for AI agents. Agents write records and read them back through eleven tools over MCP. The engine keeps each record as it was written, where it came from, and what later happened to it — and never forgets.
 
-Everything Memory — eMemory for short — is the system of record for AI agents: the store of facts they write to and read from, kept with its full history. An agent reaches it through ten tools over the Model Context Protocol (MCP). A program that is not an agent reaches the same operations through a REST API.
+Everything Memory — eMemory for short — is the system of record for AI agents: the store of facts they write to and read from, kept with its full history. An agent reaches it through eleven tools over the Model Context Protocol (MCP). A program that is not an agent reaches the same operations through a REST API.
 
 ![One memory, everywhere: one eMemory, reached over MCP by every surface](../../static/img/one-memory-everywhere.svg)
 
@@ -67,7 +67,7 @@ Engines connected to one another form a **mesh**. Peering sets two engines up as
 
 ## How it is used
 
-An operator starts the stack, sets its keys and connects clients: see the [operator guide](../operator-guide/index.md). An agent connects over MCP and stores, finds, reads, updates, corrects and deletes records with ten tools: see the [agent guide](../agents-how-to/index.md), starting with [a walkthrough](../agents-how-to/walkthrough.md). A program uses the same operations over REST.
+An operator starts the stack, sets its keys and connects clients: see the [operator guide](../operator-guide/index.md). An agent connects over MCP and stores, finds, reads, updates, corrects and deletes records with eleven tools: see the [agent guide](../agents-how-to/index.md), starting with [a walkthrough](../agents-how-to/walkthrough.md). A program uses the same operations over REST.
 
 ## Where it runs
 

@@ -62,7 +62,7 @@ An encrypted bundle asks for its passphrase. Every bundle is imported the same w
 
 Some ids are the same on every engine and are kept as they are: the built-in lanes and profiles every engine seeds for itself, the built-in record types (`conversational`, `documentary`) and shipped policies. A shipped policy is not imported: install it here (`policy install <name>`). A bundle with records in a shipped policy's lane is refused until that policy is installed here, and the refusal names the command.
 
-Link values — what `e_connect`, `e_group` and `e_adjustment` hold — arrive as they were written, so links between imported records still hold. Content, metadata, the agent profile and the credential recorded on each change arrive as written too.
+Link values — what `e_connect`, `e_group`, `e_owner` and `e_adjustment` hold — arrive as they were written, so links between imported records still hold. Content, metadata, the agent profile and the credential recorded on each change arrive as written too.
 
 ### Deleted records
 

@@ -10,7 +10,7 @@ This is the description the engine gives an agent for this tool, word for word.
 
 Record and manage corrections. A correction states the truth about an SR that is WRONG, pinned to exactly one `sr_id` (one correction, one record). For an SR that is right but has since evolved, use `e_ingest adjusts=` instead.
 
-Actions: `create` (`content` + `sr_id`, both required), `retract` (`correction_id`), `inspect` (view one), `list` (browse). A correction names one record and does not change: to change one, retract it and create another. Requires write authority over the target SR's lane. A correction supersedes the original and surfaces on `e_read` and as `has_correction` in `e_gather`/`e_timeline`.
+Actions: `create` (`content` + `sr_id`, both required), `retract` (`correction_id`), `inspect` (view one), `list` (browse). A correction names one record and does not change: to change one, retract it and create another. Requires write authority over the target SR's lane; an SR, or a correction, that you can neither read nor write is not found. A correction supersedes the original and surfaces on `e_read` and as `has_correction` in `e_gather`/`e_timeline`.
 
 ## Arguments
 
@@ -96,8 +96,8 @@ These come from the correction service the tool calls.
 
 | Text | Cause |
 |---|---|
-| `sr_id '…' not found` | No live record has that id |
-| `Correction … not found` | No correction has that id |
+| `sr_id '…' not found` | No live record has that id, or it is in a lane the agent profile can neither read nor write |
+| `Correction … not found` | No correction has that id, or it is in a lane the agent profile can neither read nor write |
 | `Correction … is already retracted` | `retract` was called twice |
 | `inspect needs correction_id or sr_id, a correction_id from e_correct list or an sr_id from e_gather or e_timeline` | `inspect` was called with neither |
 | `page_size must be between 1 and …; received …` | `page_size` is outside the allowed range |

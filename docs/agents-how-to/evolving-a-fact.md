@@ -51,7 +51,7 @@ e_property {"action": "unadjust", "hint": "e_adjustment:renewal_repriced_4c1e9a0
 ```
 
 ```json
-{"action": "unadjust", "property": "e_adjustment:renewal_repriced_4c1e9a07d2b35f68e1a0c4d7b9f23e56", "removed": ["sr_4d91…", "sr_3f9a1c20e47b5d16a2e8c0b7d4f19a63"]}
+{"action": "unadjust", "property": "e_adjustment:renewal_repriced_4c1e9a07d2b35f68e1a0c4d7b9f23e56", "removed": 2}
 ```
 
-`hint` is the link's value, as `adjustment_token` returned it, or the bare token. With `sr_id`, the link is removed from the named records only; without it, from every record the agent profile can read that carries it. Best-effort: records in lanes the agent profile cannot write are listed under `skipped_unwritable`, records without the link under `not_member`, unknown ids under `not_found`. The records themselves stay. Each record the link is removed from gets a new version without it; earlier versions are kept, and the audit log records the removal.
+`hint` is the link's value, as `adjustment_token` returned it, or the bare token. With `sr_id`, the link is removed from the named records only; without it, from every record the agent profile can read that carries it. `removed` is the number of records it was taken from. Best-effort: records in lanes the agent profile can read and not write are listed under `skipped_unwritable`, with their lanes under `unwritable_lanes`; records without the link under `not_member`; ids that do not exist, or that the agent profile can neither read nor write, under `not_found`. The records themselves stay. Each record the link is removed from gets a new version without it; earlier versions are kept, and the audit log records the removal.

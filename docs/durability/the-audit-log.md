@@ -21,21 +21,23 @@ The audit log answers that. Because each event is committed together with its ch
 | `sr_updated` | A record moves to a new version, by `e_update` or from a peer |
 | `sr_deleted` | A record is deleted by `e_system` |
 | `sr_undeleted` | A deleted record is undeleted by `e_system` |
-| `property_added` | `e_property` adds an edge property, a connection or a group |
-| `property_removed` | `e_property` removes an edge property, a connection, a group or an adjustment link |
+| `property_added` | `e_property` adds an edge property, or `e_relate` puts a record in a connection or a group |
+| `property_removed` | `e_property` removes an edge property or an adjustment link, or `e_relate` takes a record out of a connection or a group |
 | `correction_attached`, `correction_retracted` | A correction is pinned to a record, or retracted |
 | `adjustment_attached` | An adjustment links a record |
 | `bundle_imported` | A bundle is imported |
 
 One event names one record. One call can write several events, including several for one record.
 
+A change to a policy, to a client key or to what is shared with a peer writes an event too: `policy_changed`, `client_key_changed` or `peer_sharing_changed`. These events, and `bundle_imported`, name no lane, and `e_audit` does not return them.
+
 :::warning
-These are not logged: reads and searches; changes to a policy; the tags the extractors derive; the edge properties passed on `e_ingest` or added by `e_update`; and deletions, edge properties and corrections applied from a peer, whose events arrive separately from the engine that made them. Events are not signed or hash-chained, and an event does not carry the record's content.
+These are not logged: reads and searches; the tags the extractors derive; the edge properties passed on `e_ingest` or added by `e_update`; and deletions, edge properties and corrections applied from a peer, whose events arrive separately from the engine that made them. Events are not signed or hash-chained, and an event does not carry the record's content.
 :::
 
 ## Whose account an event is
 
-Each event carries `origin_instance_id`, the engine that recorded it. Every event travels to every peer and is filed there unchanged, under the origin it came with. That includes events about records in lanes that stay home, and edge property events carry the label and value. An engine that holds a peer's history holds it under the peer's name.
+Each event carries `origin_instance_id`, the engine that recorded it. An event crosses to a peer with the lane of the record it names, when that lane's policy is shared and accepted, and is filed there unchanged, under the origin it came with. Edge property events carry the label and value. Events that name no record, and those of a deletion or an undelete, stay on this engine. An engine that holds a peer's history holds it under the peer's name.
 
 `seq` is the order on the engine you are asking and differs from engine to engine. `log_id` is minted per engine. The pair of `origin_instance_id` and `log_id` identifies one event anywhere in the mesh.
 

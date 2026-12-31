@@ -26,7 +26,7 @@ Think of it as a Venn diagram. Each edge property is a set, and a query can **in
 
 `e_gather` also counts without returning records. The action `count` sizes a result before it is fetched, and `group` lists the values of one label with the number of records under each.
 
-Traverse follows the least-shared edge properties first, because an edge property held by few records says more than one held by many. It also follows the reserved edge properties the engine writes for [connections](../data-model/connections.md) and [adjustments](../agents-how-to/evolving-a-fact.md).
+Traverse follows the least-shared edge properties first, because an edge property held by few records says more than one held by many. It also follows the reserved edge properties the engine writes for [connections](../data-model/connections.md), [groups](../data-model/groups.md) and [adjustments](../agents-how-to/evolving-a-fact.md).
 
 Structural retrieval is one leg. The action `find` takes a question in plain language and combines four lookups — the records' tags and edge properties, full text, record vectors and window vectors — into one ranked page; see [how search ranks results](how-search-ranks-results.md). See [the pipeline and its plugins](../reference/advanced-settings/pipeline-and-plugins.md).
 
@@ -34,15 +34,14 @@ Structural retrieval is one leg. The action `find` takes a question in plain lan
 Two records exist: the signed Acme contract, and a record about Sarah. The agent asserts a relation between them with a [connection](../data-model/connections.md).
 
 ```text
-e_property {"action": "connect", "sr_id": ["sr_7b22e4d1a90c3f5812ab94c6e0d3f7a1", "sr_91c0aa5e2d64b7f3a8e1c05d9b7342fe"], "hint": "signed_by"}
+e_relate {"action": "connect", "sr_id": ["sr_7b22e4d1a90c3f5812ab94c6e0d3f7a1", "sr_91c0aa5e2d64b7f3a8e1c05d9b7342fe"], "hint": "signed_by"}
 ```
 
 ```json
 {
   "action": "connect",
   "property": "e_connect:signed_by_3a9f0c27d14e4b6a8e5f9d01c2b7a6e3",
-  "members": ["sr_7b22e4d1a90c3f5812ab94c6e0d3f7a1", "sr_91c0aa5e2d64b7f3a8e1c05d9b7342fe"],
-  "stamped": ["sr_7b22e4d1a90c3f5812ab94c6e0d3f7a1", "sr_91c0aa5e2d64b7f3a8e1c05d9b7342fe"]
+  "members": ["sr_7b22e4d1a90c3f5812ab94c6e0d3f7a1", "sr_91c0aa5e2d64b7f3a8e1c05d9b7342fe"]
 }
 ```
 
@@ -63,12 +62,12 @@ The reply holds the neighbouring records in `srs`, including Sarah's. It also ho
 
 **Edges need no upkeep.** Adding an edge property links the record to every record that already holds it. Deleting the edge property removes those links.
 
-**Records are limited by lane; some counts are not.** Records returned by a structural retrieval, and the `count` and `group` actions, are limited to the lanes the agent profile named on the call can read. The per-term counts `intersect` reports, and the edge properties of the record a traverse starts from with their counts, cover all lanes. See [lanes, agent profiles and policies](../governance/lanes.md).
+**Records and counts are limited by lane.** Records returned by a structural retrieval, the counts reported with them, and the `count` and `group` actions are limited to the lanes the agent profile named on the call can read. A traverse follows edges as if the records in other lanes did not exist. See [lanes, agent profiles and policies](../governance/lanes.md).
 
-**Tags are not edges.** Traverse follows the edge properties on a record: those callers wrote, and the reserved edge properties for connections and adjustments. It does not follow the tags the extractors derive, the label `tense`, or edge properties skipped for the budget.
+**Tags are not edges.** Traverse follows the edge properties on a record: those callers wrote, and the reserved edge properties for connections, groups and adjustments. It does not follow the tags the extractors derive, the label `tense`, or edge properties skipped for the budget.
 
 **Deep graph analysis is out of reach.** Shortest paths and multi-step patterns are not offered.
 
 ## Reference
 
-The tools, their arguments and their refusals: [`e_gather`](../reference/tools/e_gather.md), [`e_timeline`](../reference/tools/e_timeline.md) and [`e_property`](../reference/tools/e_property.md).
+The tools, their arguments and their refusals: [`e_gather`](../reference/tools/e_gather.md), [`e_timeline`](../reference/tools/e_timeline.md), [`e_property`](../reference/tools/e_property.md) and [`e_relate`](../reference/tools/e_relate.md).

@@ -37,7 +37,8 @@
 #   policy  upload FILE [--dry-run]       apply a whole-policy YAML (genesis-then-edit on its uuid).
 #                  [--fork|--adopt]       on an UNSEEN, foreign-authored uuid: --fork mints a fresh
 #                                         independent copy; --adopt claims genesis here (migration)
-#   policy  enable NAME | disable NAME    toggle whether the policy RUNS (an event: paired engines follow)
+#   policy  enable NAME | disable NAME    toggle whether the policy RUNS: here, and, when this engine
+#                                         wrote the policy, on the peers that take it
 #   policy  retire NAME | unretire NAME   author-only: SYNCED enable=false — excludes the policy fleet-wide
 #   policy  purge NAME [--force]          LOCAL hard-delete of a policy's events (never-shared only; retire to share)
 #   source_record list [LANE] [--where label:value] [pN]   SRs by lane and/or property (alias: sr)
@@ -119,8 +120,9 @@
 # Policy is an event-sourced ledger: download ONE source policy -> edit -> policy
 # upload (genesis-then-edit on its uuid; uuids are carried for lineage). `catalog`
 # is the read-only union the engine actually enforces; `enable/disable` toggle
-# whether the policy RUNS — an event on the policy stream, so paired engines
-# follow it. No per-item create/update/delete.
+# whether the policy RUNS — an event on the policy stream: the author's reaches
+# the peers that take the policy, any other engine's stays on that engine. No
+# per-item create/update/delete.
 # (`agent_profile` is an alias for `profile`.)
 # Peering is P2P: `peer add` pairs an engine by URL. Sync runs on the cron
 # schedule; `peer sync` triggers it on demand. Pairing alone exchanges nothing:

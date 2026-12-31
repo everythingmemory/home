@@ -12,6 +12,16 @@ Policy management — the engine's governance verb. `list` and `download` are op
 (read-only): download returns the uuid-CARRYING yaml — edit that and upload to
 EDIT in place (genesis-then-edit; a uuid-free upload authors a NEW policy).
 `upload` (with optional dry_run), `enable`, and `disable` change policy.
+A source type given a new name (same `st_uuid`) takes it into the policy's connections
+and groups that name it; `declarations_renamed` lists them. Those of other policies keep
+the old name, and a warning lists them.
+A connection or group given a new name says its old one in `was`
+(`tracks: {type: song, was: songs}`) and keeps its records; without `was` it is a new,
+empty one beside the old. Only the new name is shown, and the old one still works in a
+call. A second `was` adds a name; several show as a list. An old name still declared in
+an upload is left out, with a warning; one never declared here gets a warning too.
+`was: null` takes them all back:
+records stamped under an old name answer to it again, and not to the new one.
 Refusals are self-documenting. Every change lands on the policy ledger with full
 history.
 

@@ -2,6 +2,7 @@
 # Details: https://everythingmemory.ai/docs/configuration/workers/
 
 page_size_ceiling: 10000
+relate_page_size: 50
 tag_derive_batch: 20
 embed_batch: 50
 embed_repair_limit: 500

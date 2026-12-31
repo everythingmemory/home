@@ -1,6 +1,6 @@
 ---
 name: e-properties
-description: Property discipline for eMemory — label:value pairs that make structural retrieval work. Standard labels, reuse before inventing, relations with connect and group, and fixing property gaps.
+description: Property discipline for eMemory — label:value pairs that make structural retrieval work. Standard labels, reuse before inventing, connections and groups with e_relate, and fixing property gaps.
 when_to_use: Before the first e_ingest in a session, when designing labels for a new domain, or when retrieval is noisy or incomplete (usually a property gap).
 ---
 
@@ -35,13 +35,24 @@ Extend as the domain needs; check first.
 
 ## Relations — assert them, don't imply them
 
-A shared value says two SRs have something in common, not what passed between them. Name the relation:
+A shared value says two SRs have something in common, not what passed between them. Name the relation, with `e_relate`.
+
+**Declared.** A source type can name its connections (one record at most) and groups (any number). `e_system(action="get_profile", agent_profile="...")` shows them. Name the owner and the connection or group:
 
 ```
-e_property(action="connect", sr_id=["sr_a", "sr_b"], hint="employs")       # exactly two
-e_property(action="group", sr_id=["sr_a", "sr_b", "sr_c"], hint="q3 launch")  # two or more
-e_property(action="disconnect", sr_id=["sr_a", "sr_b"])
-e_property(action="ungroup", hint="e_group:<token>")
+e_relate(action="add", owner="sr_session", name="players", sr_id=["sr_a", "sr_b"])
+e_relate(action="list", owner="sr_session", name="players")
+e_relate(action="remove", owner="sr_session", name="players", sr_id=["sr_a"])
+```
+
+**Undeclared.** For a relation no source type names, give your own word:
+
+```
+e_relate(action="connect", sr_id=["sr_a", "sr_b"], hint="employs")     # exactly two
+e_relate(action="group", sr_id=["sr_a", "sr_b"], hint="q3 launch")     # a new group, one or more
+e_relate(action="group", sr_id=["sr_c"], hint="e_group:<token>")       # joins that group
+e_relate(action="disconnect", sr_id=["sr_a", "sr_b"])
+e_relate(action="ungroup", sr_id=["sr_c"], hint="e_group:<token>")     # without sr_id: every member
 ```
 
 Never put another record's name or sr_id in a property value.

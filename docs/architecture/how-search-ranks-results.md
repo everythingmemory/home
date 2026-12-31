@@ -48,7 +48,7 @@ When the embeddings endpoint is not usable, the two vector lookups return nothin
 - Dates. `find` has no date bounds; [the timeline](../agents-how-to/using-the-timeline.md) does.
 
 :::warning
-A page is cut before records in lanes the agent profile cannot read are removed. A page can therefore hold fewer records than its size, and `total_pages` counts records in every lane.
+A search takes a limited number of candidates from every lane, and then removes the records in lanes the agent profile cannot read. It can therefore return fewer of the records that match than the agent profile can read. `remaining` and `total_pages` count only records it can read.
 :::
 
 ## How to use it

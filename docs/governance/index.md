@@ -24,7 +24,7 @@ flowchart TB
 
 **Lanes.** The partitioning mechanism: every source record lives in exactly one lane, and access and vocabulary are decided per lane; a lane's records cross the mesh with its policy, when that policy is shared and accepted. See [lanes](lanes.md).
 
-**Source types.** Declared on a lane, a source type types a record and constrains its edge-property labels, label values and content shape, and sets its authority. A lane with source types accepts only those. See [source types](source-types.md).
+**Source types.** Declared on a lane, a source type types a record and constrains its edge-property labels, label values and content shape, sets its authority, and can declare the connections and groups its records have. A lane with source types accepts only those. See [source types](source-types.md).
 
 **Engine identity and bundles.** Every engine has an identity that every write carries, and an engine moves with its archive. A memory is brought into another engine as a bundle, which that engine takes in as its own. See [engine identity and bundles](engine-identity-and-bundles.md).
 

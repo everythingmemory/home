@@ -25,7 +25,7 @@ flowchart TB
 
 **Edge properties.** The core of the data model: `label:value` pairs on a record, like `person:Sarah` or `topic:database`. When two or more records share one, an edge is imputed — one N-ary edge touching every record that carries it. The records and their edge properties form the Edge Property Graph, a hypergraph. Agentic annotation, adjustments (a linked list), connections (1-to-1) and groups (membership) are idioms on that one mechanism. See [edge properties](edge-properties.md).
 
-**Connections and groups.** The asserted kind of edge: a named relation or membership, written by the engine as one reserved edge property value shared by every member. See [connections](connections.md) and [groups](groups.md).
+**Connections and groups.** The asserted kind of edge: a named relation or membership, written by the engine as one reserved edge property value shared by every member. A source type can declare the ones its records have, or a caller can give one a name of its own. See [connections](connections.md) and [groups](groups.md).
 
 **Authority.** How much weight a record carries, set by its source type and returned by `e_read`. See [authority](authority.md).
 

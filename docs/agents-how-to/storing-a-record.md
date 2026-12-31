@@ -21,7 +21,7 @@ e_ingest {"content": "...", "properties": ["label:value", ...], "source_type": "
 | `is_file_content` | No | Marks the record as part of a file, for the same reason |
 | `adjusts`, `adjustment_label` | No | Links the new record to earlier ones; see [evolving a fact](evolving-a-fact.md) |
 
-Before writing to a lane, an agent can ask what it may write there: `e_system` `get_profile` returns each writable lane, its source types and the labels each allows.
+Before writing to a lane, an agent can ask what it may write there: `e_system` `get_profile` returns each writable lane, its source types, the labels each allows and the connections and groups each declares. To put the new record in one, see [connecting records](connecting-records.md) and [grouping records](grouping-records.md).
 
 ## Response
 ```json

@@ -108,7 +108,7 @@ The [archive](../durability/index.md) is not a service. The API service and the 
 
 | Path | What it is |
 |---|---|
-| `/mcp` | MCP over streamable HTTP: the ten tools, and the instructions an agent receives when it connects |
+| `/mcp` | MCP over streamable HTTP: the eleven tools, and the instructions an agent receives when it connects |
 | `/mcp/sse` | The same MCP server over the older SSE transport |
 | `/api/v2/` | The REST API: the tool operations, and routes for policies and agent profiles, lanes, edge properties, records, embedding spaces, bundle export and import, and administration |
 | `/api/v1/feed` | The change feed, as server-sent events |

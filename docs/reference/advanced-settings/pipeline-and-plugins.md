@@ -63,7 +63,7 @@ Registered is not running. Each `extract` entry becomes a component named `plugi
 - `json_leaf` is sent the content raw (`raw_input: true`): the edge-property values after it would break its JSON parse.
 - `conf/ep_versions.yaml` gives each extractor a `version`, a `schema_id` (the name its output is kept under) and `is_visible`.
 - An extractor's `version`, with the others the pipeline profile runs, makes up the tag version; raise it when the extractor's output changes, and the tagging sweep derives every record's tags again.
-- A `plugin_<name>` entry's output is tags, never listed to agents whatever `is_visible` says; `agent_property` and `connection` (the edges of `connect` and `group`) are what an agent asserted, and are visible.
+- A `plugin_<name>` entry's output is tags, never listed to agents whatever `is_visible` says; `agent_property` and `connection` (the connections and groups `e_relate` writes) are what an agent asserted, and are visible.
 - Every `extract` plugin in `conf/plugins.yaml` needs an entry in `conf/ep_versions.yaml`.
 
 ## Example

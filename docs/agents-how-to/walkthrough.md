@@ -12,7 +12,7 @@ The person setting up points the agent's MCP client at the API service. See [con
 MCP server URL: http://localhost:8765/mcp
 ```
 
-On connecting, the agent receives the engine's instructions and the description of each of the ten tools. The skills that teach an agent these tasks are installed by the operator — see [Agent Skills](../operator-guide/agent-skills.md). It then asks what it may write:
+On connecting, the agent receives the engine's instructions and the description of each of the eleven tools. The skills that teach an agent these tasks are installed by the operator — see [Agent Skills](../operator-guide/agent-skills.md). It then asks what it may write:
 
 ```text
 e_system {"action": "get_profile", "agent_profile": "restricted"}
@@ -21,13 +21,24 @@ e_system {"action": "get_profile", "agent_profile": "restricted"}
 ```json
 {
   "profile": "restricted",
+  "home_lane": "default",
+  "home_lane_uuid": "lane_…",
   "can_reassign": false,
-  "write_lanes": [{"lane": "default", "lane_uuid": "lane_…", "source_types": ["conversational", "documentary"]}],
+  "write_lanes": [
+    {
+      "lane": "default",
+      "lane_uuid": "lane_…",
+      "source_types": [
+        {"type": "conversational", "allowed_labels": "any"},
+        {"type": "documentary", "allowed_labels": "any"}
+      ]
+    }
+  ],
   "read_lanes": [{"lane": "default", "lane_uuid": "lane_…"}]
 }
 ```
 
-The agent may write the open lane `default`, with either builtin source type and any labels. See [agent profiles](../governance/agent-profiles.md) and [source types](../governance/source-types.md).
+The agent may write the open lane `default`, with either builtin source type and any labels. A source type that a policy declares also shows the connections and groups it has. See [agent profiles](../governance/agent-profiles.md) and [source types](../governance/source-types.md).
 
 **REST equivalent**
 
@@ -202,7 +213,7 @@ curl -s -X POST "$EMEMORY_URL/api/v2/correct" \
 ## 9. Connect two records and traverse
 
 ```text
-e_property {"action": "connect", "sr_id": ["sr_7b22e4d1a90c3f5812ab94c6e0d3f7a1", "sr_8b2d77e1c05a9e42a7c3f1d6e5b40c98"], "hint": "plan_for", "agent_profile": "restricted"}
+e_relate {"action": "connect", "sr_id": ["sr_7b22e4d1a90c3f5812ab94c6e0d3f7a1", "sr_8b2d77e1c05a9e42a7c3f1d6e5b40c98"], "hint": "plan_for", "agent_profile": "restricted"}
 e_gather {"action": "traverse", "sr_id": "sr_7b22e4d1a90c3f5812ab94c6e0d3f7a1", "agent_profile": "restricted"}
 ```
 
@@ -211,7 +222,7 @@ The traverse returns the plan, the adjusting record, and the records that share 
 **REST equivalent**
 
 ```bash
-curl -s -X POST "$EMEMORY_URL/api/v2/property" \
+curl -s -X POST "$EMEMORY_URL/api/v2/relate" \
   -H "Authorization: Bearer $EMEMORY_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"action": "connect", "sr_id": ["sr_7b22e4d1a90c3f5812ab94c6e0d3f7a1", "sr_8b2d77e1c05a9e42a7c3f1d6e5b40c98"], "hint": "plan_for", "agent_profile": "restricted"}'
